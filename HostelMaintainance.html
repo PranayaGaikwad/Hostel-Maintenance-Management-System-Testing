@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hostel Maintenance Management</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #eef2f7;
+            margin: 20px;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #17365d;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            width: 85%;
+            border-radius: 10px;
+        }
+
+        input, select, textarea {
+            padding: 9px;
+            margin: 8px 0;
+            width: 95%;
+            box-sizing: border-box;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+        }
+
+        button {
+            padding: 10px 18px;
+            margin: 5px;
+            background-color: #2463a6;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background-color: #17365d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #aaa;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #2463a6;
+            color: white;
+        }
+
+        #result {
+            color: green;
+            font-weight: bold;
+        }
+
+        #search {
+            width: 50%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Hostel Maintenance Management System</h1>
+
+    <div class="container">
+
+        <h2>Maintenance Request Form</h2>
+
+        <form id="maintenanceForm">
+
+            <label>Student Name:</label>
+            <input type="text" id="student" placeholder="Enter Student Name" required>
+
+            <label>Room Number:</label>
+            <input type="text" id="room" placeholder="Enter Room Number" required>
+
+            <label>Maintenance Category:</label>
+            <select id="category" required>
+                <option value="">Select Category</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Plumbing">Plumbing</option>
+                <option value="Cleaning">Cleaning</option>
+                <option value="Furniture">Furniture</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label>Issue Description:</label>
+            <textarea id="issue" placeholder="Describe your problem" required></textarea>
+
+            <label>Preferred Maintenance Date:</label>
+            <input type="date" id="date" required>
+
+            <br>
+
+            <input type="checkbox" id="urgent">
+            <label for="urgent">Urgent Maintenance</label>
+
+            <br><br>
+
+            <button type="submit" id="submit">Submit Request</button>
+            <button type="reset" id="clear">Clear Form</button>
+
+        </form>
+
+        <p id="result"></p>
+
+    </div>
+
+    <div class="container">
+
+        <h2>Maintenance Records</h2>
+
+        <input type="text" id="search"
+               placeholder="Search by Room Number">
+
+        <button type="button" id="searchBtn">Search</button>
+        <button type="button" id="showAll">Show All</button>
+
+        <table id="records">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Room</th>
+                    <th>Category</th>
+                    <th>Issue</th>
+                    <th>Date</th>
+                    <th>Urgent</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="recordBody">
+            </tbody>
+        </table>
+
+        <br>
+
+        <a href="Help.html" target="_blank" id="help">
+            Open Help Window
+        </a>
+
+    </div>
+
+    <script>
+
+        let records = [];
+
+        // Submit maintenance request
+        document.getElementById("maintenanceForm")
+        .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            let student = document.getElementById("student").value;
+            let room = document.getElementById("room").value;
+            let category = document.getElementById("category").value;
+            let issue = document.getElementById("issue").value;
+            let date = document.getElementById("date").value;
+            let urgent = document.getElementById("urgent").checked;
+
+            let record = {
+                student: student,
+                room: room,
+                category: category,
+                issue: issue,
+                date: date,
+                urgent: urgent
+            };
+
+            records.push(record);
+
+            displayRecords(records);
+
+            document.getElementById("result").innerText =
+                "Maintenance Request Submitted Successfully!";
+
+            document.getElementById("maintenanceForm").reset();
+        });
+
+
+        // Display records in table
+        function displayRecords(data) {
+
+            let table = document.getElementById("recordBody");
+            table.innerHTML = "";
+
+            data.forEach(function(record) {
+
+                let row = table.insertRow();
+
+                row.insertCell(0).innerText = record.student;
+                row.insertCell(1).innerText = record.room;
+                row.insertCell(2).innerText = record.category;
+                row.insertCell(3).innerText = record.issue;
+                row.insertCell(4).innerText = record.date;
+                row.insertCell(5).innerText =
+                    record.urgent ? "Yes" : "No";
+
+                let deleteCell = row.insertCell(6);
+                let deleteButton = document.createElement("button");
+
+                deleteButton.innerText = "Delete";
+
+                deleteButton.onclick = function() {
+                    records.splice(records.indexOf(record), 1);
+                    displayRecords(records);
+                };
+
+                deleteCell.appendChild(deleteButton);
+            });
+        }
+
+
+        // Search by room number
+        document.getElementById("searchBtn").onclick = function() {
+
+            let room = document.getElementById("search").value;
+
+            let filtered = records.filter(function(record) {
+                return record.room.includes(room);
+            });
+
+            displayRecords(filtered);
+        };
+
+
+        // Show all records
+        document.getElementById("showAll").onclick = function() {
+            document.getElementById("search").value = "";
+            displayRecords(records);
+        };
+
+
+        // Clear form message
+        document.getElementById("clear").onclick = function() {
+            document.getElementById("result").innerText =
+                "Form Cleared";
+        };
+
+    </script>
+
+</body>
+</html>
